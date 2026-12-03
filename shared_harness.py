@@ -244,7 +244,8 @@ def main(argv: list[str] | None = None) -> int:
             ).returncode
         if args.mode == 'drift':
             return report_drift(source, destination, args.project)
-        return apply_update(source, destination, sync_clients_home=(Path.home() if args.sync_clients else None))
+        sync_home = Path.home() if (args.sync_clients or destination == install.default_destination()) else None
+        return apply_update(source, destination, sync_clients_home=sync_home)
     except (HarnessError, install.ReceiptError, install.InstallError, install.BaselineError) as exc:
         print(f'Error: {exc}', file=sys.stderr)
     except (OSError, ValueError, subprocess.TimeoutExpired):
