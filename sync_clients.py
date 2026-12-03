@@ -26,9 +26,9 @@ MANUAL_SKILLS: tuple[dict[str, str], ...] = (
     {
         "name": "lint-memory",
         "display_name": "Lint Memory and Docs",
-        "short_description": "Audit native memories, links, indexes, and inbox drift read-only",
-        "default_prompt": "Use $lint-memory to run a read-only audit of native client memories, broken links, indexes, and inbox drift for this workspace.",
-        "command_description": "Run a read-only audit of native client memories, broken links, indexes, and inbox drift.",
+        "short_description": "Audit memories, links, and indexes; auto-apply safe cleanups",
+        "default_prompt": "Use $lint-memory to audit native client memories, broken links, indexes, and inbox drift (auto-applying safe Tier 1 cleanups unless report or dry-run is passed).",
+        "command_description": "Audit native client memories, broken links, indexes, and inbox drift (auto-applies safe Tier 1 cleanups; pass report or dry-run for read-only).",
     },
 )
 

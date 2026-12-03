@@ -1,5 +1,5 @@
 ---
-description: Run a read-only audit of native memories, broken links, indexes, and inbox drift
+description: Audit native memories, links, indexes, and inbox drift; auto-applies safe Tier 1 cleanups unless report or dry-run is passed
 agent: build
 subagent: false
 ---

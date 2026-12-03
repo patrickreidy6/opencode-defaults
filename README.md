@@ -24,7 +24,7 @@ See the [documentation index](docs/README.md) for maintained specs, completed pl
 | `.opencode/skills/naming-directories/` | Concise lowercase hyphenated directory, hierarchy, and `.tmp` naming rules |
 | `.opencode/skills/socratic-tutor/` | Opt-in Socratic tutoring loop ("teach/tutor/quiz/drill me") adapted from Jane Street's `agent_skills` |
 | `.opencode/skills/add-notes/` | Explicit-only skill (`$add-notes` / `/add-notes`) to record confirmed technical decisions in the owning repo with a dirty-tree preflight |
-| `.opencode/skills/lint-memory/` | Explicit-only, read-only audit (`$lint-memory` / `/lint-memory`) for stale native memories, trapped rules, broken links, unindexed notes, and inbox drift |
+| `.opencode/skills/lint-memory/` | Explicit-only audit (`$lint-memory` / `/lint-memory`) for stale native memories, trapped rules, broken links, unindexed notes, and inbox drift (auto-applies safe Tier 1 cleanups by default; pass `report` or `dry-run` for read-only) |
 
 Domain-specific MCP servers, plugins, and skills stay out of this base harness so unrelated workspaces pay zero extra context tokens.
 
