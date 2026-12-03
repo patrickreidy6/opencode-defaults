@@ -53,13 +53,18 @@ def refresh_source(source: Path, *, expected_remote: str | None = None) -> str:
     return revision
 
 
-def dispatch(mode: str, source: Path, destination: Path, project: Path) -> subprocess.CompletedProcess[str]:
+def dispatch(
+    mode: str, source: Path, destination: Path, project: Path, *, sync_clients_flag: bool = False
+) -> subprocess.CompletedProcess[str]:
     revision = refresh_source(source)
     print(f'Published main {revision}', flush=True)
     # Reload both this driver and install.py from the freshly received revision.
+    argv = [sys.executable, str(source / 'shared_harness.py'), mode, '--prepared',
+            '--destination', str(destination), '--project', str(project)]
+    if sync_clients_flag:
+        argv.append('--sync-clients')
     result = subprocess.run(
-        [sys.executable, str(source / 'shared_harness.py'), mode, '--prepared',
-         '--destination', str(destination), '--project', str(project)],
+        argv,
         capture_output=True, text=True, check=False,
     )
     print(result.stdout, end='')
@@ -184,7 +189,7 @@ def run_opencode(*args: str) -> None:
         raise HarnessError(f'OpenCode {args[0]} failed. Run that command in a terminal for details.')
 
 
-def apply_update(source: Path, destination: Path) -> int:
+def apply_update(source: Path, destination: Path, *, sync_clients_home: Path | None = None) -> int:
     if install.read_receipt(destination) is None:
         raise HarnessError('No installation receipt. Run the one-time installer first.')
     preview = io.StringIO()
@@ -209,6 +214,14 @@ def apply_update(source: Path, destination: Path) -> int:
         run_opencode('reload')
     except HarnessError as exc:
         raise HarnessError(f'Shared defaults were installed, but reload failed. {exc}') from None
+    if sync_clients_home is not None and (source / 'sync_clients.py').is_file():
+        import sync_clients
+        try:
+            synced = sync_clients.sync(source, sync_clients_home)
+        except (sync_clients.SyncError, OSError, UnicodeError) as exc:
+            raise HarnessError(f'Shared OpenCode defaults updated, but client sync failed: {exc}') from None
+        if synced:
+            print(f'Synced {len(synced)} client file(s) for Codex, Claude Code, and Antigravity.')
     print('Shared harness updated. Workspace-only additions and project files were preserved.')
     return 0
 
@@ -219,15 +232,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--destination', type=Path, default=None)
     parser.add_argument('--project', type=Path, default=Path.cwd())
     parser.add_argument('--prepared', action='store_true', help=argparse.SUPPRESS)
+    parser.add_argument('--sync-clients', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     source = Path(__file__).resolve().parent
     destination = args.destination.expanduser().resolve() if args.destination else install.default_destination()
     try:
         if not args.prepared:
-            return dispatch(args.mode, source, destination, args.project.resolve()).returncode
+            return dispatch(
+                args.mode, source, destination, args.project.resolve(),
+                sync_clients_flag=(args.mode == 'update' and args.destination is None),
+            ).returncode
         if args.mode == 'drift':
             return report_drift(source, destination, args.project)
-        return apply_update(source, destination)
+        return apply_update(source, destination, sync_clients_home=(Path.home() if args.sync_clients else None))
     except (HarnessError, install.ReceiptError, install.InstallError, install.BaselineError) as exc:
         print(f'Error: {exc}', file=sys.stderr)
     except (OSError, ValueError, subprocess.TimeoutExpired):

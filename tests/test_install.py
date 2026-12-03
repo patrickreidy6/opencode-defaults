@@ -81,7 +81,7 @@ class InstallHarnessTests(unittest.TestCase):
             (dest / "opencode.json").write_text(json.dumps(existing_cfg, indent=2), encoding="utf-8")
             (dest / "service.json").write_text('{"port":28894}\n', encoding="utf-8")
             (dest / "commands").mkdir()
-            (dest / "commands" / "add-notes.md").write_text("keep me\n", encoding="utf-8")
+            (dest / "commands" / "local-custom.md").write_text("keep me\n", encoding="utf-8")
             (dest / "AGENTS.md").write_text("# Personal workflow\nPointer to pr7\n", encoding="utf-8")
 
             res = self.run_installer("--destination", str(dest))
@@ -125,7 +125,9 @@ class InstallHarnessTests(unittest.TestCase):
 
             # Unrelated files untouched
             self.assertEqual((dest / "service.json").read_text(encoding="utf-8"), '{"port":28894}\n')
-            self.assertEqual((dest / "commands" / "add-notes.md").read_text(encoding="utf-8"), "keep me\n")
+            self.assertEqual((dest / "commands" / "local-custom.md").read_text(encoding="utf-8"), "keep me\n")
+            self.assertTrue((dest / "commands" / "add-notes.md").is_file())
+            self.assertTrue((dest / "commands" / "lint-memory.md").is_file())
 
             # Backup created for overwritten opencode.json and AGENTS.md
             backups = list((dest / "backups").glob("harness-*"))
@@ -143,6 +145,8 @@ class InstallHarnessTests(unittest.TestCase):
                 "naming-files",
                 "naming-directories",
                 "socratic-tutor",
+                "add-notes",
+                "lint-memory",
             ):
                 self.assertTrue((dest / "skills" / skill_name / "SKILL.md").is_file(), skill_name)
             self.assertTrue((dest / "skills" / "socratic-tutor" / "LICENSE.md").is_file())
@@ -384,7 +388,7 @@ class InstallHarnessTests(unittest.TestCase):
                 (d / "SKILL.md").write_text("old\n", encoding="utf-8")
             (dest / "commands").mkdir()
             (dest / "commands" / "sessions-move.md").write_text("old\n", encoding="utf-8")
-            (dest / "commands" / "add-notes.md").write_text("keep\n", encoding="utf-8")
+            (dest / "commands" / "local-custom.md").write_text("keep\n", encoding="utf-8")
 
             res = self.run_installer("--destination", str(dest))
             self.assertEqual(res.returncode, 0, res.stderr)
@@ -399,11 +403,11 @@ class InstallHarnessTests(unittest.TestCase):
                 {"type": "remote", "url": "https://mcp.context7.com/mcp"},
             )
 
-            # Retired pr4 skills/commands backed up and removed; unrelated add-notes.md kept
+            # Retired pr4 skills/commands backed up and removed; unrelated local-custom.md kept
             for retired_skill in ("coder", "design", "researcher", "deep-research"):
                 self.assertFalse((dest / "skills" / retired_skill).exists(), retired_skill)
             self.assertFalse((dest / "commands" / "sessions-move.md").exists())
-            self.assertTrue((dest / "commands" / "add-notes.md").is_file())
+            self.assertEqual((dest / "commands" / "local-custom.md").read_text(encoding="utf-8"), "keep\n")
 
     @unittest.skipUnless(sys.platform == "win32", "Windows PowerShell fallback test")
     def test_install_ps1_without_uv_falls_back_past_windowsapps_stub(self) -> None:
