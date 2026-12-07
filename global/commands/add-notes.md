@@ -1,5 +1,5 @@
 ---
-description: Add confirmed technical documentation from this conversation in the owning repository
+description: Record and publish relevant session notes in each affected repository according to its workflow
 agent: build
 subagent: false
 ---

@@ -23,7 +23,7 @@ See the [documentation index](docs/README.md) for maintained specs, completed pl
 | `.opencode/skills/naming-files/` | File naming plus shared spec, plan and archive conventions |
 | `.opencode/skills/naming-directories/` | Concise lowercase hyphenated directory, hierarchy, and `.tmp` naming rules |
 | `.opencode/skills/socratic-tutor/` | Opt-in Socratic tutoring loop ("teach/tutor/quiz/drill me") adapted from Jane Street's `agent_skills` |
-| `.opencode/skills/add-notes/` | Explicit-only skill (`$add-notes` / `/add-notes`) to record confirmed technical decisions in the owning repo with a dirty-tree preflight |
+| `.opencode/skills/add-notes/` | Explicit-only skill (`$add-notes` / `/add-notes`) to record relevant session notes in each affected repository and verify publication according to its workflow |
 | `.opencode/skills/lint-memory/` | Explicit-only audit (`$lint-memory` / `/lint-memory`) for stale native memories, trapped rules, broken links, unindexed notes, and inbox drift (auto-applies safe Tier 1 cleanups by default; pass `report` or `dry-run` for read-only) |
 
 Domain-specific MCP servers, plugins, and skills stay out of this base harness so unrelated workspaces pay zero extra context tokens.
@@ -134,7 +134,7 @@ ln -s "$HOME/.local/share/opencode-defaults/codex/skills/shared-harness-update" 
 - When `AGENTS.local.md` does not already exist, preserves any pre-existing custom `AGENTS.md` as `AGENTS.local.md` (loaded via `~/.config/opencode/AGENTS.local.md` in standard `~/.config/opencode` setups, and skipped silently when absent).
 - Copies `global/commands/*.md` into `<destination>/commands/`. The receipt tracks installed files and baseline settings: on the next install, unchanged retired content is removed with a backup; locally changed retired content is kept and named. Other local commands are preserved.
 - Writes `<destination>/opencode-defaults-receipt.json` after verifying the installed files. A missing receipt is bootstrap; an existing malformed, unreadable or unsupported receipt stops install and dry-run before writes. Restore a verified receipt from `<destination>/backups/harness-*/opencode-defaults-receipt.json`; if none exists, preserve the damaged receipt and reconcile ownership before deliberately bootstrapping without its retirement history.
-- Backs up overwritten or removed files under `<destination>/backups/harness-<timestamp>/` and leaves unrelated files such as `service.json`, `cli.json`, and `commands/add-notes.md` untouched.
+- Backs up overwritten or removed files under `<destination>/backups/harness-<timestamp>/` and leaves unrelated files such as `service.json` and `cli.json` untouched.
 
 ### Superpowers Version and Cache
 

@@ -19,9 +19,9 @@ MANUAL_SKILLS: tuple[dict[str, str], ...] = (
     {
         "name": "add-notes",
         "display_name": "Add Repository Notes",
-        "short_description": "Update repository docs with decisions from this chat",
-        "default_prompt": "Use $add-notes to update the owning repository's documentation with confirmed decisions from this conversation.",
-        "command_description": "Save confirmed technical decisions from this conversation in the owning repository.",
+        "short_description": "Publish session notes in each affected repository",
+        "default_prompt": "Use $add-notes to record relevant notes from this session in each affected repository and publish according to its workflow.",
+        "command_description": "Record and publish relevant session notes in each affected repository according to its workflow.",
     },
     {
         "name": "lint-memory",

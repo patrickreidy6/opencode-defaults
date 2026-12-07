@@ -1,23 +1,14 @@
 ---
 name: add-notes
-description: Retain confirmed technical decisions, setup knowledge, or runbook updates from the current conversation in the owning repository. Explicit invocation only.
+description: Record durable technical notes from the session in each affected repository and publish according to its workflow. Explicit invocation only.
 metadata:
   opencode/autoinvoke: "false"
 ---
 
 # Add repository notes
 
-Retain confirmed technical decisions, setup knowledge, and runbook updates from the current conversation in the owning repository's maintained documentation.
-
-## Steps
-
-1. Identify the repository that owns the technical work from the current session context or the user's explicit argument. If no owning repository can be established, ask the user for the destination before writing.
-2. Run `git status --short` in the owning repository before editing. If unrelated uncommitted or untracked changes are already present on the current branch, warn the user before or alongside the edit because workspace turn-end checkpoint hooks on `main` may commit and push all eligible working-tree changes together.
-3. Read the owning repository's `AGENTS.md`, `README.md`, relevant folder documentation, and current implementation before recording implementation facts. Follow the current task's checkout or worktree conventions.
-4. Extract only confirmed technical decisions, verified setup details, or runbook information from the current conversation. Omit rejected options and temporary debugging noise. Keep proposals, unresolved questions, and verified implementation results distinct.
-5. Check the relevant existing documentation before making changes:
-   - Skip information already retained. If there is nothing useful and new, make no changes and say so.
-   - Update the existing authoritative document (`README.md`, folder `README.md`, `docs/`, or `AGENTS.md`) in place rather than creating a competing file. `add-notes` does not require a new file on every invocation.
-   - Only add lasting operating rules to `AGENTS.md`; keep ordinary project decisions in project documentation. Do not promote a one-off preference into a general instruction.
-   - Create a separate document only when it serves a distinct useful purpose, following the owning repository's naming conventions.
-6. Finish with a brief summary of what was added and clickable Markdown links to the actual saved files. Do not run `git commit`, `git push`, task completion, cloud publication, or native-memory edits yourself; note when a workspace turn-end checkpoint hook is active on `main`.
+1. **Find the notes and their owners.** Honor any scope the user supplied. Review decisions, edits, tests, and agreed handoffs across the full session. For each durable note, identify the repository that owns it and any other repository whose maintainer needs to act on it. An owner can qualify even if the session changed no files there. Skip repositories mentioned only for reference. Keep personal filing and native memory in their own workflows.
+2. **Check each destination before writing.** Locate the appropriate checkout or worktree, run `git status --short --branch`, and read its `AGENTS.md`, README, and relevant documentation. Verify implementation and setup claims against the owning source. If ownership or access is unclear for one note, continue with the others and identify what needs clarification.
+3. **Record what each maintainer needs.** Update the authoritative document in place. In another affected repository, record the local consequence or agreed next step and link to the owning source when appropriate for that repository's audience. Distinguish agreed work from implemented and verified results. Skip facts already documented. Reserve `AGENTS.md` for lasting operating rules. Create a file only when the note has a distinct purpose and no existing document fits.
+4. **Publish each repository's notes through its normal workflow.** Review the diff and run the relevant documentation checks. Where routine publication is authorized, commit and publish just the intended notes to the designated destination. Honor local-only checkpoints. Check for unrelated edits, staged changes, and outgoing commits. If a hook could sweep up unrelated work, flag it before editing. Use an isolated checkout when the workflow allows it, or leave that destination pending if the notes cannot be published separately. Preserve existing drafts and their worktrees.
+5. **Verify and report per repository.** Check that the destination revision contains the intended notes before reporting them as published. A local commit, an open review, or an expected turn-end hook can still be pending. Link to the saved files and identify what was published (with revision), saved locally, already documented, or blocked. For pending work, state the destination and the remaining step.
