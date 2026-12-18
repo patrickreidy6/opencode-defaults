@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync shared explicit skills and universal guidance to Codex, Claude Code, and Antigravity."""
+"""Sync shared skills and universal guidance to Codex, Claude Code, and Antigravity."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ SOURCE_END = "<!-- end-shared-client-guidance -->"
 MANAGED_START = "<!-- opencode-defaults shared guidance -->"
 MANAGED_END = "<!-- end opencode-defaults shared guidance -->"
 
-MANUAL_SKILLS: tuple[dict[str, str], ...] = (
+SHARED_SKILLS: tuple[dict[str, str], ...] = (
     {
         "name": "add-notes",
         "display_name": "Add Repository Notes",
@@ -29,6 +29,10 @@ MANUAL_SKILLS: tuple[dict[str, str], ...] = (
         "short_description": "Audit memories, links, and indexes; auto-apply safe cleanups",
         "default_prompt": "Use $lint-memory to audit native client memories, broken links, indexes, and inbox drift (auto-applying safe Tier 1 cleanups unless report or dry-run is passed).",
         "command_description": "Audit native client memories, broken links, indexes, and inbox drift (auto-applies safe Tier 1 cleanups; pass report or dry-run for read-only).",
+    },
+    {
+        "name": "repo-gardener",
+        "command_description": "Review stale instructions, obsolete workflows and duplication. Read-only by default.",
     },
 )
 
@@ -114,16 +118,20 @@ def plan_files(repo_root: Path, home: Path) -> dict[Path, bytes]:
     guidance = extract_shared_guidance(repo_root)
     planned: dict[Path, bytes] = {}
 
-    for spec in MANUAL_SKILLS:
+    for spec in SHARED_SKILLS:
         name = spec["name"]
-        skill_source = repo_root / ".opencode" / "skills" / name / "SKILL.md"
-        if not skill_source.is_file():
-            raise SyncError(f"missing skill source: {skill_source}")
-        skill_bytes = skill_source.read_bytes()
-        entry_bytes = render_manual_entry(spec)
+        source = repo_root / ".opencode" / "skills" / name
+        target = home / ".agents" / "skills" / name
+        # Keep the gardener's own discovery settings and ship its scanner with the instructions.
+        files = ("scripts/scan.py", "agents/openai.yaml", "SKILL.md") if name == "repo-gardener" else ("SKILL.md",)
+        for rel in files:
+            if not (source / rel).is_file():
+                raise SyncError(f"missing skill source: {source / rel}")
+            planned[target / rel] = (source / rel).read_bytes()
+        if "agents/openai.yaml" not in files:
+            planned[target / "agents/openai.yaml"] = render_openai_yaml(spec)
 
-        planned[home / ".agents" / "skills" / name / "SKILL.md"] = skill_bytes
-        planned[home / ".agents" / "skills" / name / "agents" / "openai.yaml"] = render_openai_yaml(spec)
+        entry_bytes = render_manual_entry(spec)
         planned[home / ".claude" / "commands" / f"{name}.md"] = entry_bytes
         planned[home / ".gemini" / "antigravity-cli" / "skills" / name / "SKILL.md"] = entry_bytes
 

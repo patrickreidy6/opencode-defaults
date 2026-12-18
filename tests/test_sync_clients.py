@@ -1,4 +1,7 @@
+import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -35,6 +38,38 @@ class SyncClientsTests(unittest.TestCase):
             self.assertIn("disable-model-invocation: true", claude_entry)
             self.assertEqual(claude_entry, agy_entry)
             self.assertNotIn("C:/Users/", claude_entry)
+
+    def test_gardener_uses_committed_files_and_keeps_all_findings(self) -> None:
+        sync_clients.sync(REPO_ROOT, self.home)
+        skill = self.home / ".agents/skills/repo-gardener"
+        source = REPO_ROOT / ".opencode/skills/repo-gardener"
+        for rel in ("SKILL.md", "agents/openai.yaml", "scripts/scan.py"):
+            self.assertEqual((skill / rel).read_bytes(), (source / rel).read_bytes())
+        for entry in (".claude/commands/repo-gardener.md", ".gemini/antigravity-cli/skills/repo-gardener/SKILL.md"):
+            self.assertIn("~/.agents/skills/repo-gardener/SKILL.md", (self.home / entry).read_text(encoding="utf-8"))
+
+        repo = self.home / "example"
+        repo.mkdir()
+        env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+
+        def git(*args):
+            subprocess.run(["git", *args], cwd=repo, env=env, check=True, capture_output=True)
+
+        git("init", "--quiet", "--template=")
+        for group in range(5):
+            for copy in range(6):
+                (repo / f"{group}-{copy}.md").write_text(f"Group {group}\n" * 12, encoding="utf-8")
+        git("add", ".")
+        git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", "commit", "--no-gpg-sign", "-m", "Fixture")
+        (repo / "0-0.md").write_text("Local edit", encoding="utf-8")
+        scan = [sys.executable, "-I", "-B", str(skill / "scripts/scan.py"), "."]
+        summary = json.loads(subprocess.check_output([*scan, "--summary"], cwd=repo))
+        self.assertEqual(summary["counts"], {"file": 5})
+        self.assertNotIn("sample", summary)
+        result = json.loads(subprocess.check_output([*scan, "--category", "file"], cwd=repo))
+        self.assertEqual([len(group[1:]) for group in result["sample"]["file"]], [6] * 5)
+        self.assertEqual((repo / "0-0.md").read_text(encoding="utf-8"), "Local edit")
 
     def test_preserves_existing_git_workflow_block_and_shared_harness_skill(self) -> None:
         git_block = "<!-- ops-infra git workflow -->\n## Git workflow\nKeep me.\n<!-- end ops-infra git workflow -->\n"

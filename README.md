@@ -9,9 +9,9 @@ See the [documentation index](docs/README.md) for maintained specs, completed pl
 | Source | Installed location / purpose |
 |---|---|
 | `global/opencode.json` | Native OpenCode V2 model defaults and cross-model agent profiles, `superpowers` plugin, `context7` MCP, and optional `~/.config/opencode/AGENTS.local.md` |
-| `global/commands/*.md` | Global commands for cross-model planning and review, drift reports, receiving shared defaults, `/add-notes`, and `/lint-memory` |
+| `global/commands/*.md` | Global commands for cross-model review, drift reports, updates, `/add-notes`, `/lint-memory` and `/repo-gardener` |
 | `shared_harness.py` | Fetches public `main` for `/shared-harness-drift` and `/shared-harness-update` (also syncing Codex, Claude Code, and Antigravity via `sync_clients.py`) |
-| `sync_clients.py` | Syncs explicit `add-notes` / `lint-memory` skills and the shared global guidance block as regular files across Codex, Claude Code, and Antigravity |
+| `sync_clients.py` | Syncs `add-notes`, `lint-memory`, `repo-gardener` with its scanner, and shared guidance across Codex, Claude Code and Antigravity |
 | [Codex skill](codex/skills/shared-harness-update/SKILL.md) | Runs the same updater from the current Codex workspace with `$shared-harness-update` |
 | [.opencode/commands/publish-opencode-version.md](.opencode/commands/publish-opencode-version.md) | Project command that publishes the authoring machine's installed CLI version |
 | `global/AGENTS.md` | Short, OS-neutral global working and communication rules |
@@ -24,6 +24,7 @@ See the [documentation index](docs/README.md) for maintained specs, completed pl
 | `.opencode/skills/naming-directories/` | Concise lowercase hyphenated directory, hierarchy, and `.tmp` naming rules |
 | `.opencode/skills/socratic-tutor/` | Opt-in Socratic tutoring loop ("teach/tutor/quiz/drill me") adapted from Jane Street's `agent_skills` |
 | `.opencode/skills/add-notes/` | Explicit-only skill (`$add-notes` / `/add-notes`) to record relevant session notes in each affected repository and verify publication according to its workflow |
+| [Repo Gardener](.opencode/skills/repo-gardener/SKILL.md) | `$repo-gardener` in Codex or `/repo-gardener` reviews local HEAD. It prioritizes misleading procedures and groups all verified findings without a quota. Reviews are read-only by default. Installation creates no schedule. |
 | `.opencode/skills/lint-memory/` | Explicit-only audit (`$lint-memory` / `/lint-memory`) for stale native memories, trapped rules, broken links, unindexed notes, and inbox drift (auto-applies safe Tier 1 cleanups by default; pass `report` or `dry-run` for read-only) |
 
 Domain-specific MCP servers, plugins, and skills stay out of this base harness so unrelated workspaces pay zero extra context tokens.

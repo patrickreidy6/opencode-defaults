@@ -128,6 +128,7 @@ class InstallHarnessTests(unittest.TestCase):
             self.assertEqual((dest / "commands" / "local-custom.md").read_text(encoding="utf-8"), "keep me\n")
             self.assertTrue((dest / "commands" / "add-notes.md").is_file())
             self.assertTrue((dest / "commands" / "lint-memory.md").is_file())
+            self.assertTrue((dest / "commands" / "repo-gardener.md").is_file())
 
             # Backup created for overwritten opencode.json and AGENTS.md
             backups = list((dest / "backups").glob("harness-*"))
@@ -147,8 +148,10 @@ class InstallHarnessTests(unittest.TestCase):
                 "socratic-tutor",
                 "add-notes",
                 "lint-memory",
+                "repo-gardener",
             ):
                 self.assertTrue((dest / "skills" / skill_name / "SKILL.md").is_file(), skill_name)
+            self.assertTrue((dest / "skills/repo-gardener/scripts/scan.py").is_file())
             self.assertTrue((dest / "skills" / "socratic-tutor" / "LICENSE.md").is_file())
             self.assertTrue(
                 (dest / "skills" / "frontend-design" / "references" / "ui-preferences.md").is_file()
