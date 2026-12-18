@@ -52,7 +52,7 @@ Checked on the Surface with OpenCode 2.6.4 and Claude Code 2.1.352. The `openai`
 
 No inference request was made. The Claude Fable weekly window was 87% used at noon New York time that day, and these two commands now draw on it.
 
-Every other workstation or container needs Claude Code signed in and `opencode auth login claude-agent` before it receives this change through `/shared-harness-update`. Without that connection the two commands cannot resolve their model there. The updater also still enforces the pinned CLI, 2.4.3.
+Every other workstation or container needs Claude Code signed in and `opencode auth login claude-agent` before it receives this change through `/shared-harness-update`. Without that connection the two commands cannot resolve their model there. The pin was 2.4.3 during these checks. It was published as 2.6.4 later that day, and a six-hourly automation on the Surface now keeps it current, so a receiving workspace moves to 2.6.4.
 
 ## Claude Agent migration, 2026-11-16
 
