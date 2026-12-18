@@ -70,6 +70,12 @@ Keep this checkout as the workspace's clean upstream cache. Author improvements 
 
 The publisher builds its commit from public `main` so you can use it with staged edits or unpublished commits. After verification it fast-forwards the authoring checkout when the only incoming file change is the pin and your local pin is clean. It reports when the checkout needs a separate sync. The equivalent terminal command from the authoring repository root is `uv run --no-project python publish_opencode_version.py`.
 
+### Publish the pin automatically
+
+On the authoring machine an OpenCode automation can run the publisher for you. From the authoring checkout run `uv run --no-project python pin_automation.py`. It creates a session named **Publish OpenCode pin** in this checkout and an automation that runs the publisher every six hours as a fixed shell command, with no model. A new CLI version on the authoring machine then becomes the pin within six hours while that machine is awake, with no check in between. Each workspace still chooses when to receive it.
+
+Run the script with `--status` to see the last result or `--remove` to delete the automation. `/automation` lists it inside OpenCode. Set it up only on the authoring machine, because publishing needs write access. OpenCode marks automations experimental, so check the status after an OpenCode upgrade.
+
 ## Periodic Drift and Update
 
 Run each command as its own OpenCode submission:
