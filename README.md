@@ -11,7 +11,7 @@ See the [documentation index](docs/README.md) for maintained specs, completed pl
 | `global/opencode.json` | Native OpenCode V2 model defaults and cross-model agent profiles, `superpowers` plugin, `context7` MCP, and optional `~/.config/opencode/AGENTS.local.md` |
 | `global/commands/*.md` | Global commands for cross-model review, drift reports, updates, `/add-notes`, `/lint-memory` and `/repo-gardener` |
 | `shared_harness.py` | Fetches public `main` for `/shared-harness-drift` and `/shared-harness-update` (also syncing Codex, Claude Code, and Antigravity via `sync_clients.py`) |
-| `sync_clients.py` | Syncs `add-notes`, `lint-memory`, `repo-gardener` with its scanner, and shared guidance across Codex, Claude Code and Antigravity |
+| `sync_clients.py` | Syncs `add-notes`, `blood`, `lint-memory`, `repo-gardener` with its scanner, and shared guidance across Codex, Claude Code and Antigravity |
 | [Codex skill](codex/skills/shared-harness-update/SKILL.md) | Runs the same updater from the current Codex workspace with `$shared-harness-update` |
 | [.opencode/commands/publish-opencode-version.md](.opencode/commands/publish-opencode-version.md) | Project command that publishes the authoring machine's installed CLI version |
 | `global/AGENTS.md` | Short, OS-neutral global working and communication rules |
@@ -314,6 +314,7 @@ uv run --no-project --with "git+https://github.com/agentskills/agentskills.git#s
 uv run --no-project --with "git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref" python -m skills_ref.cli validate .opencode/skills/naming-files
 uv run --no-project --with "git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref" python -m skills_ref.cli validate .opencode/skills/naming-directories
 uv run --no-project --with "git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref" python -m skills_ref.cli validate .opencode/skills/socratic-tutor
+uv run --no-project --with "git+https://github.com/agentskills/agentskills.git#subdirectory=skills-ref" python -m skills_ref.cli validate .opencode/skills/blood
 ```
 
 ## Related Repos
