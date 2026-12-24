@@ -15,7 +15,7 @@ SOURCE_END = "<!-- end-shared-client-guidance -->"
 MANAGED_START = "<!-- opencode-defaults shared guidance -->"
 MANAGED_END = "<!-- end opencode-defaults shared guidance -->"
 
-SHARED_SKILLS: tuple[dict[str, str], ...] = (
+SHARED_SKILLS: tuple[dict[str, object], ...] = (
     {
         "name": "add-notes",
         "display_name": "Add Repository Notes",
@@ -33,6 +33,19 @@ SHARED_SKILLS: tuple[dict[str, str], ...] = (
     {
         "name": "repo-gardener",
         "command_description": "Review stale instructions, obsolete workflows and duplication. Read-only by default.",
+        "files": ("scripts/scan.py", "agents/openai.yaml", "SKILL.md"),
+    },
+    {
+        "name": "blood",
+        "command_description": "Write, test and ship Blood code, or decode Blood diagnostics (v0.0.21).",
+        "files": (
+            "LICENSE.md",
+            "SKILL.md",
+            "agents/openai.yaml",
+            "references/errors.md",
+            "references/language.md",
+            "references/traps.md",
+        ),
     },
 )
 
@@ -119,11 +132,10 @@ def plan_files(repo_root: Path, home: Path) -> dict[Path, bytes]:
     planned: dict[Path, bytes] = {}
 
     for spec in SHARED_SKILLS:
-        name = spec["name"]
+        name = str(spec["name"])
         source = repo_root / ".opencode" / "skills" / name
         target = home / ".agents" / "skills" / name
-        # Keep the gardener's own discovery settings and ship its scanner with the instructions.
-        files = ("scripts/scan.py", "agents/openai.yaml", "SKILL.md") if name == "repo-gardener" else ("SKILL.md",)
+        files = tuple(spec.get("files", ("SKILL.md",)))
         for rel in files:
             if not (source / rel).is_file():
                 raise SyncError(f"missing skill source: {source / rel}")

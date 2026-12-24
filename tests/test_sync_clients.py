@@ -71,6 +71,22 @@ class SyncClientsTests(unittest.TestCase):
         self.assertEqual([len(group[1:]) for group in result["sample"]["file"]], [6] * 5)
         self.assertEqual((repo / "0-0.md").read_text(encoding="utf-8"), "Local edit")
 
+    def test_blood_skill_syncs_references_and_license(self) -> None:
+        sync_clients.sync(REPO_ROOT, self.home)
+        skill = self.home / ".agents/skills/blood"
+        source = REPO_ROOT / ".opencode/skills/blood"
+        for rel in (
+            "SKILL.md",
+            "LICENSE.md",
+            "agents/openai.yaml",
+            "references/language.md",
+            "references/traps.md",
+            "references/errors.md",
+        ):
+            self.assertEqual((skill / rel).read_bytes(), (source / rel).read_bytes())
+        for entry in (".claude/commands/blood.md", ".gemini/antigravity-cli/skills/blood/SKILL.md"):
+            self.assertIn("~/.agents/skills/blood/SKILL.md", (self.home / entry).read_text(encoding="utf-8"))
+
     def test_preserves_existing_git_workflow_block_and_shared_harness_skill(self) -> None:
         git_block = "<!-- ops-infra git workflow -->\n## Git workflow\nKeep me.\n<!-- end ops-infra git workflow -->\n"
         (self.home / ".codex").mkdir()

@@ -26,6 +26,7 @@ See the [documentation index](docs/README.md) for maintained specs, completed pl
 | `.opencode/skills/add-notes/` | Explicit-only skill (`$add-notes` / `/add-notes`) to record relevant session notes in each affected repository and verify publication according to its workflow |
 | [Repo Gardener](.opencode/skills/repo-gardener/SKILL.md) | `$repo-gardener` in Codex or `/repo-gardener` reviews local HEAD. It prioritizes misleading procedures and groups all verified findings without a quota. Reviews are read-only by default. Installation creates no schedule. |
 | `.opencode/skills/lint-memory/` | Explicit-only audit (`$lint-memory` / `/lint-memory`) for stale native memories, trapped rules, broken links, unindexed notes, and inbox drift (auto-applies safe Tier 1 cleanups by default; pass `report` or `dry-run` for read-only) |
+| `.opencode/skills/blood/` | Upstream MIT-licensed Blood `v0.0.21` language, stdlib, `pkg/`, and diagnostics skill vendored from `anomalyco/blood@37743b76` (with `references/{language,traps,errors}.md`) |
 
 Domain-specific MCP servers, plugins, and skills stay out of this base harness so unrelated workspaces pay zero extra context tokens.
 
