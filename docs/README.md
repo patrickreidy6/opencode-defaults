@@ -6,6 +6,7 @@ Maintained specs live in `specs/`, active plans in `plans/`, and completed plans
 
 | Maintained spec or requirements source | Associated plan | Status |
 |---|---|---|
+| [One working session per project](specs/project-session-design.md) | [Project session](plans/2026-12-30-project-session.md) | Draft for review. No runtime changes. |
 | [Baseline installation and verification](specs/baseline-verification-design.md) | [Baseline verification](plans/archive/2026-11-11-baseline-verification.md) | Complete; Windows/Linux acceptance and later regression results recorded in the spec. |
 | [Cross-model workflow](specs/cross-model-workflow-design.md) | [Initial cross-model commands](plans/archive/cross-model-commands.md) | Complete; initial approval came from the conversation named in the plan. The maintained spec includes later changes. |
 | [Project setup](specs/project-setup-design.md) | No separate retained plan | Skill implemented; the spec distinguishes current setup behavior, per-workspace browser prerequisites and historical verification. |
