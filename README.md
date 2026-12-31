@@ -227,6 +227,14 @@ Use only public material. Scouts have web search and fetch permissions. The expe
 
 On OpenCode 2.6.4, scouts need `execute` to fetch sources in full Code Mode. The experimenter also needs a nonempty [Code Mode catalog](https://github.com/anomalyco/opencode/blob/v2.6.4/packages/core/src/codemode/instructions.ts), so it can list models with `opencode_models`. Neither profile allows shell, file edits or delegation. When changing permissions, test a real search, page fetch and in-memory calculation separately from the six routing probes.
 
+### Swarm verification on 2026-12-30
+
+At [`b1dbb4e`](https://github.com/patrickreidy6/opencode-defaults/commit/b1dbb4e), the Surface ran OpenCode 2.6.4. The installed `/swarm-research --check` returned six replies. Each child's assistant message matched the requested provider, model and effort. Separate live checks confirmed that an Opus scout could search via Claude Agent and open a source, and that the Astra experimenter could run an in-memory calculation.
+
+The [offline test](tests/swarm-research.mjs) simulated the full schedule and verified that a failed batch stops further dispatch. The suite passed 137 tests and skipped 11. A live 50-scout run, sustained concurrency and total usage remain unmeasured.
+
+The isolated install passed `install.py --check`. The Surface received only the command, two worker profiles and exact Claude Agent model entry. The existing receipt and unrelated local settings were preserved, so the full Surface baseline still showed drift. Other workspaces receive the command through the [usual update](#periodic-drift-and-update).
+
 ## Opt-In Cross-Model Workflow
 
 Use this for foundational specs and new codebases where extra independent review is worthwhile. Invoke the commands explicitly in the OpenCode TUI; normal Plan and Superpowers sessions use the ordinary workflow. Maintained artifacts from each workflow use the locations in [`naming-files`](.opencode/skills/naming-files/SKILL.md): maintained specs at `docs/specs/<topic>-design.md`, active plans at `docs/plans/YYYY-MM-DD-<topic>.md` (creation date), and completed plans at `docs/plans/archive/`. Repository instructions may specify another arrangement. The built-in Plan agent's write restriction still applies; use Build to persist its selected draft at the repository path before implementation. Design decisions, verified behavior, scripted invocation and maintenance steps are in [`docs/specs/cross-model-workflow-design.md`](docs/specs/cross-model-workflow-design.md).

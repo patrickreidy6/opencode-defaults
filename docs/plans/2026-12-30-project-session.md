@@ -48,6 +48,9 @@ Expect a clean preview, installed profile and matching receipt. Repeat install a
 | Open a newer scratch session and return to the named parent | Same parent ID, project, selected lead and outstanding decisions. “What needs me?” reports only real blockers or choices. Ordinary Build still works separately. |
 | Compact the scratch parent manually with a known open task, then resume | Same ID and role. Reconcile outstanding work before continuing. No duplicated writer, lost constraint or fabricated success. |
 | Deny delegation in the scratch project | Lead explains the block and leaves files untouched. |
+| Invoke [`/swarm-research --check`](../../README.md#research-swarms) explicitly from the proposed lead | The lead stays selected. The command starts its own `general` coordinator, which runs the six probes one level below it. Keep `execute` denied on the lead. |
+
+The [swarm command](../../global/commands/swarm-research.md) shipped independently. Its [routing checks](../../README.md#swarm-verification-on-2026-12-30) ran from Build. Compatibility with the proposed lead remains untested.
 
 ## 4. Document, release and reverse
 
