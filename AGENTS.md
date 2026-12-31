@@ -4,7 +4,11 @@ This repository maintains personal global OpenCode V2 defaults across Windows wo
 
 ## Opstone work
 
-Opstone is the wider project. The Opstone app (Opstone Rune app) is the product built on [Anomaly's open-source Rune framework](https://github.com/anomalyco/rune). Design Opstone features with that app in mind. Route simulation runs, trial runs and simulated runs through it. For AI capacity, available inference and model provider connections, start with the project's shared infrastructure. Extend the shared checks and refresh schedule there. Avoid manual browser lookups and separate pollers.
+Opstone is the wider project. Design features for the Opstone app (Opstone Rune app), built on [Anomaly's open-source Rune framework](https://github.com/anomalyco/rune). Break each Opstone idea into engineering tasks for research, planning and implementation.
+
+A vertical is an agent-led actor or a rule-based system. Route all simulation trials (Rune runs), live or offline, through the app. Playback reads evidence. A retry recovers the same submission without duplicating it. A re-run starts a new trial and can incur new charges.
+
+Use the shared infrastructure for AI capacity, available inference and model provider connections. Read stored observations by default. Refresh explicitly for newer readings. Keep checks and scheduling shared. Avoid manual browser lookups and separate polling.
 
 ## Source Layout
 - `global/opencode.json`: portable V2 defaults; Astra default/general/explore, Sol title, and `/xm-*` agent permissions. Merged into `~/.config/opencode/opencode.json` (or `$XDG_CONFIG_HOME/opencode/opencode.json`).
