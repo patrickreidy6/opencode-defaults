@@ -2,6 +2,10 @@
 
 This repository maintains personal global OpenCode V2 defaults across Windows workstations, Linux hosts, and Docker workspace containers. It is not an application runtime dependency.
 
+## Opstone work
+
+Opstone is the wider project. The Opstone app (Opstone Rune app) is the product built on [Anomaly's open-source Rune framework](https://github.com/anomalyco/rune). Design Opstone features with that app in mind. Route simulation runs, trial runs and simulated runs through it. For AI capacity, available inference and model provider connections, start with the project's shared infrastructure. Extend the shared checks and refresh schedule there. Avoid manual browser lookups and separate pollers.
+
 ## Source Layout
 - `global/opencode.json`: portable V2 defaults; Astra default/general/explore, Sol title, and `/xm-*` agent permissions. Merged into `~/.config/opencode/opencode.json` (or `$XDG_CONFIG_HOME/opencode/opencode.json`).
 - `baseline.json`: pinned OpenCode CLI version, also part of the baseline fingerprint.
