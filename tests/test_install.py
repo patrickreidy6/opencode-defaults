@@ -42,6 +42,40 @@ class InstallHarnessTests(unittest.TestCase):
             self.assertEqual(res.returncode, 0, res.stderr)
             self.assertFalse(dest.exists())
 
+    def test_swarm_command_install_and_routing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            config = dest / "opencode.json"
+            config.write_text('{"providers":{"claude-agent":{"models":{"local":{}}}}}', encoding="utf-8")
+            result = self.run_installer("--destination", tmp)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            command = Path("commands/swarm-research.md")
+            self.assertEqual((dest / command).read_bytes(), (REPO_ROOT / "global" / command).read_bytes())
+            text = (dest / command).read_text(encoding="utf-8")
+            self.assertIn("agent: general\nsubagent: true\nmodel: openai/gpt-6.3-astra#xhigh\n", text)
+            self.assertEqual(text.count("$ARGUMENTS"), 1)
+            self.assertNotIn("!`", text)
+            cfg = json.loads(config.read_text(encoding="utf-8"))
+            models = cfg["providers"]["claude-agent"]["models"]
+            self.assertIn("local", models)
+            opus = models["claude-opus-5-6"]
+            self.assertEqual(opus["modelID"], "claude-opus-5-6")
+            self.assertEqual(opus["variants"], [
+                {"id": level, "settings": {"effort": level}} for level in ("low", "high")
+            ])
+            for name, actions in (
+                ("swarm-scout", ["execute", "websearch", "webfetch"]),
+                ("swarm-experiment", ["opencode_models", "execute"]),
+            ):
+                profile = cfg["agents"][name]
+                self.assertEqual(profile["mode"], "subagent")
+                self.assertEqual(profile["permissions"], [{"action": "*", "resource": "*", "effect": "deny"}] +
+                                 [{"action": a, "resource": "*", "effect": "allow"} for a in actions])
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js needed for the Code Mode script test")
+    def test_swarm_script(self) -> None:
+        subprocess.run(["node", str(REPO_ROOT / "tests/swarm-research.mjs")], check=True)
+
     def test_xdg_config_home_default_destination(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             xdg = Path(tmp) / "xdg"

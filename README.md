@@ -9,7 +9,7 @@ See the [documentation index](docs/README.md) for maintained specs, completed pl
 | Source | Installed location / purpose |
 |---|---|
 | `global/opencode.json` | Native OpenCode V2 model defaults and cross-model agent profiles, `superpowers` plugin, `context7` MCP, and optional `~/.config/opencode/AGENTS.local.md` |
-| `global/commands/*.md` | Global commands for cross-model review, drift reports, updates, `/add-notes`, `/lint-memory` and `/repo-gardener` |
+| `global/commands/*.md` | Global commands for [research swarms](#research-swarms), cross-model review, drift reports, updates, `/add-notes`, `/lint-memory` and `/repo-gardener` |
 | `shared_harness.py` | Fetches public `main` for `/shared-harness-drift` and `/shared-harness-update` (also syncing Codex, Claude Code, and Antigravity via `sync_clients.py`) |
 | `sync_clients.py` | Syncs `add-notes`, `blood`, `lint-memory`, `repo-gardener` with its scanner, and shared guidance across Codex, Claude Code and Antigravity |
 | [Codex skill](codex/skills/shared-harness-update/SKILL.md) | Runs the same updater from the current Codex workspace with `$shared-harness-update` |
@@ -199,6 +199,33 @@ The check covers only the installed global baseline and CLI version, **not** the
 These agent defaults apply in every project. Explicit command or dispatch model overrides take precedence. The root model does not retain a reasoning variant; select the desired effort for the main session through `/models`. Switching a primary agent alone does not reliably switch an already-selected session model. See the [V2 models](https://opencode.ai/docs/models/) and [agents](https://opencode.ai/docs/agents/) references.
 
 Sign the OpenAI provider in to your ChatGPT plan with `opencode auth login openai --method chatgpt-token-sharing`. Usage then counts against the plan and the models show no cost. On a machine with no browser, the legacy device-code method `chatgpt-headless` remains available. Billing follows the active connection, which is the first credential under `openai` in `opencode auth list --format json`. If an API key is the active connection instead, usage is billed per token, and model selection does not verify credit eligibility or impose a spending cap. A new subagent has fresh conversation context, but its own instructions, task, file reads and tool results still consume usage. On an API key, long-context pricing is evaluated per model request, including subagent requests; it is not the sum of all agents' usage. Fresh tasks reduce context growth but do not guarantee staying below a pricing threshold. Default compaction targets the model's context limit, not its cheaper pricing tier.
+
+## Research swarms
+
+Run [`/swarm-research`](global/commands/swarm-research.md) in a top-level OpenCode session with a self-contained public question. The command creates a background coordinator. You can keep working in the original conversation. Individual reports stay in the child sessions and the coordinator returns a short brief with sources, objections and experiment results.
+
+```text
+/swarm-research Which lossless compression techniques work well for irregularly sampled sensor data?
+```
+
+The coordinator uses GPT-6.3 Astra xhigh. Five batches each contain five broad searches, four technical investigations and one difficult question. Up to ten scouts run at once. After all 50 reports arrive, three separate workers run in order.
+
+| Assignment | Workers | Model and effort |
+|---|---:|---|
+| Mass research | 25 | `claude-agent/claude-opus-5-6#low` |
+| Technical research | 20 | `openai/gpt-6.3-astra#low` |
+| Difficult investigations | 5 | `openai/gpt-6.3-astra#medium` |
+| Synthesis | 1 | `openai/gpt-6.3-astra#xhigh` |
+| Independent challenge | 1 | `claude-agent/claude-opus-5-6#high` |
+| Experimentation | 1 | `openai/gpt-6.3-astra#high` |
+
+**Before a large run**, connect OpenAI and [Claude Agent](https://opencode.ai/docs/claude-agent/) on the server and select a [web search provider](https://opencode.ai/docs/websearch) with an ordinary search. Claude Agent can provide search for both model families. Check the active billing methods and available capacity. Each worker can make many requests. The defaults register the [exact Opus ID](https://platform.claude.com/docs/en/models/overview) on Claude Agent so a changing `opus` alias cannot select another version.
+
+Run `/swarm-research --check` to send six short **live** route probes without web research. Check the assistant models and variants in the child histories. This uses provider capacity. The command needs [Code Mode agents](https://github.com/anomalyco/opencode/blob/v2.6.4/packages/core/src/tool/plugin/codemode-agents.md), two levels of delegation and permission for the coordinator to use `execute`. If a worker fails, inspect the failed batch and remaining assignments before retrying. A new invocation starts from scratch.
+
+Use only public material. Scouts have web search and fetch permissions. The experimenter can use Code Mode for self-contained calculations on synthetic data. When a meaningful test requires external access or project changes it should propose the test and label it unrun. The [command](https://opencode.ai/docs/commands/) gives the coordinator a script to follow. Check actual coverage and source support before relying on a brief. The concurrency setting applies to one invocation and does not limit usage across sessions.
+
+On OpenCode 2.6.4, scouts need `execute` to fetch sources in full Code Mode. The experimenter also needs a nonempty [Code Mode catalog](https://github.com/anomalyco/opencode/blob/v2.6.4/packages/core/src/codemode/instructions.ts), so it can list models with `opencode_models`. Neither profile allows shell, file edits or delegation. When changing permissions, test a real search, page fetch and in-memory calculation separately from the six routing probes.
 
 ## Opt-In Cross-Model Workflow
 

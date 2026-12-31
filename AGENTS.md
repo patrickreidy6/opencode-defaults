@@ -5,7 +5,7 @@ This repository maintains personal global OpenCode V2 defaults across Windows wo
 ## Source Layout
 - `global/opencode.json`: portable V2 defaults; Astra default/general/explore, Sol title, and `/xm-*` agent permissions. Merged into `~/.config/opencode/opencode.json` (or `$XDG_CONFIG_HOME/opencode/opencode.json`).
 - `baseline.json`: pinned OpenCode CLI version, also part of the baseline fingerprint.
-- `global/commands/*.md`: cross-model, drift, update and maintenance commands installed under global `commands/`.
+- `global/commands/*.md`: research, cross-model, drift, update and maintenance commands installed under global `commands/`. Test the swarm script offline with `node tests/swarm-research.mjs`. [Live routing check](README.md#research-swarms).
 - `.opencode/commands/publish-opencode-version.md` and `publish_opencode_version.py`: authoring-checkout command that publishes the installed CLI pin to public `main`. `pin_automation.py` sets up the OpenCode automation that runs it on a schedule.
 - `global/AGENTS.md`: OS-neutral global rules installed as `AGENTS.md`. Machine-specific instructions belong in `~/.config/opencode/AGENTS.local.md` (loaded via `instructions` when present). This root file holds repository maintenance guidance.
 - `.opencode/skills/`: [shared skills](README.md#what-is-included) installed under global `skills/`. For repository cleanup use `repo-gardener`. Keep its scanner with the skill in both installer and client sync.

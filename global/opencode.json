@@ -1,6 +1,22 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "openai/gpt-6-astra",
+  "providers": {
+    "claude-agent": {
+      "models": {
+        "claude-opus-5-6": {
+          "modelID": "claude-opus-5-6",
+          "name": "Claude Opus 5.6",
+          "capabilities": { "tools": true, "input": ["text", "image", "pdf"], "output": ["text"] },
+          "limit": { "context": 1000000, "output": 0 },
+          "variants": [
+            { "id": "low", "settings": { "effort": "low" } },
+            { "id": "high", "settings": { "effort": "high" } }
+          ]
+        }
+      }
+    }
+  },
   "agents": {
     "title": {
       "model": "openai/gpt-6.1-sol#medium"
@@ -10,6 +26,25 @@
     },
     "general": {
       "model": "openai/gpt-6-astra#high"
+    },
+    "swarm-scout": {
+      "description": "Public web research and evidence review for /swarm-research",
+      "mode": "subagent",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "execute", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" }
+      ]
+    },
+    "swarm-experiment": {
+      "description": "In-memory experiments for /swarm-research",
+      "mode": "subagent",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "opencode_models", "resource": "*", "effect": "allow" },
+        { "action": "execute", "resource": "*", "effect": "allow" }
+      ]
     },
     "xm-planner": {
       "description": "Write repository implementation plans for the opt-in /xm-plan-write command",
